@@ -3,8 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+/**
+ * The bare-metal RISC-V toolchain used by the 
+ * Verilator simulator is a freestanding compiler — 
+ * it has no C standard library attached. 
+ * This means headers like stdio.h simply don't 
+ * exist in that environment.
+ */
 #include <stdarg.h>
+#ifdef TEST
 #include <stdio.h>
+#endif
 
 #define STR(x) #x
 #define XSTR(s) STR(s)
