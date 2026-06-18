@@ -9,6 +9,8 @@ x*/
 *.jou
 *.zip
 
+TODO.md
+
 # Build outputs
 *.log
 *.hex
