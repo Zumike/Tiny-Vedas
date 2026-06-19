@@ -10,6 +10,7 @@ x*/
 *.zip
 
 TODO.md
+report.md
 
 # Build outputs
 *.log
