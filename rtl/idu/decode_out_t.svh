@@ -38,4 +38,8 @@ typedef struct packed {
 	logic nop;
 	logic ecall;
 	logic legal;
+	logic mac;
+	logic mac_init;
+	logic mac_compute;
+	logic mac_read;
 } decode_out_t;
