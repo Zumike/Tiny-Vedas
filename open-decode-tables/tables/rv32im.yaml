@@ -7,6 +7,7 @@ output:
         "alu",
         "rs1",
         "rs2",
+        "rs3",
         "imm12",
         "rd",
         "shimm5",
@@ -35,8 +36,10 @@ output:
         "half",
         "word",
         "mul",
+        "mac",
         "rs1_sign",
         "rs2_sign",
+        "rs3_sign",
         "low",
         "div",
         "rem",
@@ -186,3 +189,15 @@ decodes:
   - instr:  "remu"
     match: "0000001..........111.....0110011"
     decodes: ["div", "rs1", "rs2", "rd", "unsign", "rem", "legal"]
+  # Standard MAC (Lower 32 bits - sign extension doesn't affect the lower 32 bits
+  - instr: "mac"
+    match: "0000011..........000.....0110011"
+    decodes: ["mac", "mul", "add", "rs1", "rs2", "rs3", "rd", "legal"]
+  # MAC High (signed * signed + signed)
+  - instr:  "mach"
+    match: "0000011..........001.....0110011"
+    decodes: ["mac", "mul", "add","rs1", "rs2", "rs3", "rd", "rs1_sign", "rs2_sign", "rs3_sign", "legal"]
+  # MAC High (Unsigned * Unsigned + Unsigned Accumulator)
+  - instr: "machu"
+    match: "0000011..........010.....0110011"
+    decodes: ["mac", "mul", "add", "rs1", "rs2", "rs3", "rd", "legal"]

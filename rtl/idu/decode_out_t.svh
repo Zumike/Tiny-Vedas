@@ -2,6 +2,7 @@ typedef struct packed {
 	logic alu;
 	logic rs1;
 	logic rs2;
+	logic rs3;
 	logic imm12;
 	logic rd;
 	logic shimm5;
@@ -30,16 +31,14 @@ typedef struct packed {
 	logic half;
 	logic word;
 	logic mul;
+	logic mac;
 	logic rs1_sign;
 	logic rs2_sign;
+	logic rs3_sign;
 	logic low;
 	logic div;
 	logic rem;
 	logic nop;
 	logic ecall;
 	logic legal;
-	logic mac;
-	logic mac_init;
-	logic mac_compute;
-	logic mac_read;
 } decode_out_t;
