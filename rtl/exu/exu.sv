@@ -94,18 +94,22 @@ module exu #(
 `endif
 );
 
+  // ALU internal signals
   logic [               XLEN-1:0] alu_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] alu_wb_rd_addr;
   logic                           alu_wb_rd_wr_en;
 
+  // MUL internal signals 
   logic [               XLEN-1:0] mul_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] mul_wb_rd_addr;
   logic                           mul_wb_rd_wr_en;
 
+  // DIV internal signals
   logic [               XLEN-1:0] div_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] div_wb_rd_addr;
   logic                           div_wb_rd_wr_en;
 
+  // LSU internal signals
   logic [               XLEN-1:0] lsu_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] lsu_wb_rd_addr;
   logic                           lsu_wb_rd_wr_en;
@@ -164,7 +168,7 @@ module exu #(
       exu_mul exu_mul_inst (
           .clk          (clk),
           .rstn         (rstn),
-          .freeze       (1'b0),
+          .freeze       (1'b0), // Single bit binary 0
           .mul_ctrl     (idu1_out),
           .out          (mul_wb_data),
           .out_rd_addr  (mul_wb_rd_addr),

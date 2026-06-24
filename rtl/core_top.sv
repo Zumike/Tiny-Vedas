@@ -179,15 +179,15 @@ module core_top #(
   ) reg_file_inst (
       .clk      (clk),
       .rstn     (rstn),
-      .rs1_addr (rs1_addr),
+      .rs1_addr (rs1_addr),         // Read ports belove
       .rs2_addr (rs2_addr),
       .rs1_rd_en(rs1_rd_en),
       .rs2_rd_en(rs2_rd_en),
       .rs1_data (rs1_data),
       .rs2_data (rs2_data),
-      .rd_addr  (exu_wb_rd_addr),
-      .rd_data  (exu_wb_data),
-      .rd_wr_en (exu_wb_rd_wr_en)
+      .rd_addr  (exu_wb_rd_addr),   // Write port belove
+      .rd_data  (exu_wb_data),      
+      .rd_wr_en (exu_wb_rd_wr_en)    
   );
 
   /* Register Scoreboard */

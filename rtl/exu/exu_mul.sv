@@ -53,8 +53,10 @@ module exu_mul (
   logic signed [XLEN:0] a_ff_e2, b_ff_e2;
   logic signed [ 2*XLEN:0] prod_e3;
 
-  logic        [MUL_LAT:0] low_e;
-  logic        [      4:0] out_rd_addr_e  [MUL_LAT:0];
+  // These control signals are part of the
+  // sidepath that is run   
+  logic        [MUL_LAT:0] low_e; // Used to decide which troncamento use
+  logic        [      4:0] out_rd_addr_e  [MUL_LAT:0]; 
   logic        [MUL_LAT:0] out_rd_wr_en_e;
 
 `ifndef SYNTHESIS
@@ -160,6 +162,7 @@ module exu_mul (
   assign a_e1[XLEN-1:0] = a_ff_e1[XLEN-1:0];
   assign b_e1[XLEN-1:0] = b_ff_e1[XLEN-1:0];
 
+  // Detection of negativty of rs1 and rs2 
   assign rs1_neg_e1 = rs1_sign_e1 & a_e1[XLEN-1];
   assign rs2_neg_e1 = rs2_sign_e1 & b_e1[XLEN-1];
 
@@ -181,14 +184,17 @@ module exu_mul (
       .dout(rs2_sign_e2)
   );
 
+  // Sign extension logic 
   register_sync_rstn #(
       .WIDTH(XLEN + 1)
   ) a_e2_ff (
       .clk (clk),
       .rstn(rstn),
       .din ({rs1_neg_e1, a_e1[XLEN-1:0]}),
-      .dout(a_ff_e2[XLEN:0])
+      .dout(a_ff_e2[XLEN:0])                // You can notice that the output is a vector of XLEN + 1 bits
   );
+
+  // Same as here
   register_sync_rstn #(
       .WIDTH(XLEN + 1)
   ) b_e2_ff (
@@ -200,7 +206,7 @@ module exu_mul (
 
   // ---------------------- E2 Logic Stage --------------------------
 
-  logic signed [2 * XLEN+1:0] prod_e2;
+  //logic signed [2 * XLEN+1:0] prod_e2; // never used 
   logic [XLEN-1:0] booth_lower;
   logic [XLEN-1:0] booth_upper;
 
@@ -216,20 +222,21 @@ module exu_mul (
   ) booth_mul_inst (
       .clk   (clk),
       .a     (a_ff_e2[XLEN-1:0]),
-      .a_sign(rs1_sign_e2),
+      .a_sign(rs1_sign_e2),         // This tell the mul how to treat the operand 
       .b     (b_ff_e2[XLEN-1:0]),
-      .b_sign(rs2_sign_e2),
+      .b_sign(rs2_sign_e2),         // Same as here
       .lower (booth_lower),
       .upper (booth_upper)
   );
 
+  // The results booth_lower and booth_upper is merged into prod_e3
   register_sync_rstn #(
       .WIDTH(2 * XLEN + 1)
   ) prod_e3_ff (
       .clk (clk),
       .rstn(rstn),
       .din ({1'b0, booth_upper, booth_lower}),
-      .dout(prod_e3[2*XLEN:0])
+      .dout(prod_e3[2*XLEN:0])                  
   );
 
   // ----------------------- E3 Logic Stage -------------------------
@@ -238,7 +245,18 @@ module exu_mul (
   assign out_rd_wr_en  = out_rd_wr_en_e[MUL_LAT];
   assign out_rd_addr   = out_rd_addr_e[MUL_LAT];
 
-  assign mul_busy      = |out_rd_wr_en_e[MUL_LAT-1:1];
+  assign mul_busy      = |out_rd_wr_en_e[MUL_LAT-1:1]; 
+  /* Reduction OR operation
+  Cycle:    0    1    2    3    4    5
+  e[0]:     1    0    0    0    0    0   ← input, excluded
+  e[1]:     0    1    0    0    0    0   ┐
+  e[2]:     0    0    1    0    0    0   │ these drive mul_busy
+  e[3]:     0    0    0    1    0    0   │
+  e[4]:     0    0    0    0    1    0   ┘
+  e[5]:     0    0    0    0    0    1   ← output, excluded
+
+  mul_busy: 0    1    1    1    1    0
+  */
 
 `ifndef SYNTHESIS
   assign instr_tag_out = instr_tag_e[MUL_LAT];
