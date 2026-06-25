@@ -98,6 +98,7 @@ typedef struct packed {
   logic [XLEN-1:0]         instr_tag;
   logic [XLEN-1:0]         rs1_data;
   logic [XLEN-1:0]         rs2_data;
+  logic [XLEN-1:0]         rs3_data; // contains the accumulation value 
   logic [4:0]              rs1_addr;
   logic [4:0]              rs2_addr;
   logic [XLEN-1:0]         imm;
@@ -109,6 +110,7 @@ typedef struct packed {
   logic alu;
   logic rs1;
   logic rs2;
+  logic rs3;
   logic imm12;
   logic rd;
   logic shimm5;
@@ -139,6 +141,7 @@ typedef struct packed {
   logic mul;
   logic rs1_sign;
   logic rs2_sign;
+  logic rs3_sign;
   logic low;
   logic div;
   logic rem;

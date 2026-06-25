@@ -62,6 +62,7 @@ module exu #(
     output logic                           exu_wb_rd_wr_en,
     output logic                           exu_mul_busy,
     output logic                           exu_div_busy,
+    // TODO output logic  exu_mac_busy,
 
     /* Central LSU request / response (WB mux stays in EXU) */
     output logic                           lsu_req_valid,

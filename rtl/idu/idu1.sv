@@ -63,6 +63,7 @@ module idu1 #(
     output logic                           rs2_rd_en,
     input  logic [               XLEN-1:0] rs1_data,
     input  logic [               XLEN-1:0] rs2_data,
+    // TODO add ports for the rs3 
 
     /* IDU1 <-> Register Scoreboard Interface */
     output logic [REG_FILE_ADDR_WIDTH-1:0] rsb_set_rd_addr,
