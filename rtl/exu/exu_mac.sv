@@ -81,7 +81,7 @@ module exu_mac (
             );
 
             register_sync_rstn #(
-                .WIDTH(XLEN)
+                .WIDTH(1)
             ) out_rd_wr_en_ff (
                 .clk (clk),
                 .rstn(rstn),
@@ -133,7 +133,7 @@ module exu_mac (
 
 `ifndef SYNTHESIS
     assign instr_out = mul_instr_out;
-    assign instr_tag = mul_instr_tag_out;
+    assign instr_tag_out = mul_instr_tag_out;
 `endif
 
 

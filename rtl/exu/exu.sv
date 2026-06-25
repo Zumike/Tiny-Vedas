@@ -95,6 +95,16 @@ module exu #(
 `endif
 );
 
+  /*
+    Each function unit produces its own 
+    - unit_wb_data    -> the result value to write to the register file
+                          it is used as a bit mask , in the assign, it either pas
+                          data through {XLEN{1}} ro zeros it out {XLEN{0}}
+    - unit_wb_rd_addr -> which register (x0–x31) to write it to
+    - alu_wb_rd_wr_en -> he valid signal: "my result is ready this cycle, write it"
+    
+  */
+
   // ALU internal signals
   logic [               XLEN-1:0] alu_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] alu_wb_rd_addr;
@@ -249,6 +259,9 @@ module exu #(
       .dout({ecall_exe, ecall_instr_tag_out, ecall_instr_out})
   );
 `endif
+
+  // This mask technique works correctly only if at most one unit asserts its wr_en
+  //  per cycle — which the scoreboard/hazard logic must guarantee
 
   assign exu_wb_data = ({XLEN{alu_wb_rd_wr_en}} & alu_wb_data) |
                        ({XLEN{mul_wb_rd_wr_en}} & mul_wb_data) |
