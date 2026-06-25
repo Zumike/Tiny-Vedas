@@ -45,7 +45,7 @@ module exu_mac (
 
     logic [XLEN-1:0] a_e            [MAC_LAT:0];
     logic [4:0]      out_rd_addr_e  [MAC_LAT:0]; 
-    logic            out_rd_wr_en_e [MAC_LAT:0];
+    logic [MAC_LAT:0]            out_rd_wr_en_e;
 
 `ifndef SYNTHESIS
     logic [               XLEN-1:0] mul_instr_tag_out;
@@ -122,7 +122,7 @@ module exu_mac (
 
     // Combinational behavioru
 
-    assign mac_busy = mul_busy; 
+    assign mac_busy = |out_rd_wr_en_e[MAC_LAT-1:1]; 
     
     assign a = a_e[MAC_LAT];
     assign b = mul_ff;
