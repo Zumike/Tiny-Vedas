@@ -67,8 +67,9 @@ struct TestCase {
 };
 
 static TestCase tests[] = {
-    { "TEST1 (5*4+10=30, unsigned)", 30,  false },
+    { "TEST1 (5*4+10=30, unsigned)"  ,  30, false },
     { "TEST2 (-2*3+(-5)=-11, signed)", -11, false },
+    { "TEST3 (20*4+20=100, unsigned)", 100, false },
 };
 static int test_index = 0; // which test result we expect next
 
@@ -110,6 +111,7 @@ int main(int argc, char** argv) {
     static constexpr vluint64_t RESET_RELEASE_TIME = 10; // falling edge
     static constexpr vluint64_t TEST1_DRIVE_TIME   = 14; // falling edge
     static constexpr vluint64_t TEST2_DRIVE_TIME   = 18; // falling edge
+    static constexpr vluint64_t TEST3_DRIVE_TIME   = 22; // falling edge
     // Run well past when both results should appear (44+margin)
     static constexpr vluint64_t SIM_END_TIME       = 200;
 
@@ -190,6 +192,27 @@ int main(int argc, char** argv) {
                           << "rs1=-2 rs2=3 rs3=-5 (signed) → expect -11"
                           << std::endl;
             }
+
+            // ----------------------------------------------------------
+            // TEST 3: uNSI MAC — 20 * 4 + 20 = 100
+            // ----------------------------------------------------------
+            if(t == TEST3_DRIVE_TIME) {
+                top->rs1_data = 20; 
+                top->rs2_data = 4;
+                top->rs3_data = 20; 
+                top->rs1_sign = 0;
+                top->rs2_sign = 0;
+                top->low      = 1;
+                top->rd_addr  = 3;
+                top->rd       = 1;
+                top->legal    = 1;
+                top->mul      = 1;
+
+                std::cout << "[t=" << t << "] Driving TEST3: "
+                          << "rs1=20 rs2=4 rs3=20 (signed) → expect 30"
+                          << std::endl;
+
+            }
         }
 
         // --- Evaluate combinational logic ---
@@ -206,8 +229,8 @@ int main(int argc, char** argv) {
             int     dest_reg    = (int)top->out_rd_addr;
 
             // Determine which test this result belongs to
-            const char* tname    = (test_index < 2) ? tests[test_index].name : "EXTRA";
-            int32_t     expected = (test_index < 2) ? tests[test_index].expected : 0;
+            const char* tname    = (test_index < 3) ? tests[test_index].name : "EXTRA";
+            int32_t     expected = (test_index < 3) ? tests[test_index].expected : 0;
             bool        ok       = (result == expected);
 
             std::cout << std::endl
@@ -237,13 +260,13 @@ int main(int argc, char** argv) {
               << " PASS: " << pass               << std::endl
               << " FAIL: " << fail               << std::endl;
 
-    if (test_index < 2) {
+    if (test_index < 3) {
         std::cout << " WARNING: Only " << test_index
-                  << " of 2 results were observed. "
+                  << " of 3 results were observed. "
                   << "Check MAC_LAT or simulation end time." << std::endl;
     }
 
     std::cout << "=============================" << std::endl;
 
-    return (fail == 0 && test_index == 2) ? 0 : 1;
+    return (fail == 0 && test_index == 3) ? 0 : 1;
 }

@@ -68,7 +68,6 @@ struct TestCase {
 
 static TestCase tests[] = {
     { "TEST1 (5*4+10=30, unsigned)", 30,  false },
-    { "TEST2 (-2*3+(-5)=-11, signed)", -11, false },
 };
 static int test_index = 0; // which test result we expect next
 
@@ -216,13 +215,13 @@ int main(int argc, char** argv) {
               << " PASS: " << pass               << std::endl
               << " FAIL: " << fail               << std::endl;
 
-    if (test_index < 2) {
+    if (test_index < 1) {
         std::cout << " WARNING: Only " << test_index
-                  << " of 2 results were observed. "
+                  << " of 1 results were observed. "
                   << "Check MAC_LAT or simulation end time." << std::endl;
     }
 
     std::cout << "=============================" << std::endl;
 
-    return (fail == 0 && test_index == 2) ? 0 : 1;
+    return (fail == 0 && test_index == 1) ? 0 : 1;
 }

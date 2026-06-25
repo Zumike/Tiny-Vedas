@@ -71,7 +71,7 @@ def run_unit_test(module_name, top_file_rel_path, cpp_tb_filename):
     
     try:
         # Step A: Compile everything
-        subprocess.run(cmd_str, shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(cmd_str, shell=True, check=True)
         
         # Step B: Run the generated simulation binary
         exe_path = work_dir / "obj_dir" / f"V{module_name}"
