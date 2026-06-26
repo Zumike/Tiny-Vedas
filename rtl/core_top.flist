@@ -32,6 +32,7 @@ $PROJ/rtl/idu/rsb.sv
 $PROJ/rtl/exu/exu.sv
 $PROJ/rtl/exu/alu.sv
 $PROJ/rtl/exu/exu_mul.sv
+$PROJ/rtl/exu/exu_mac.sv
 $PROJ/rtl/exu/small_div.sv
 $PROJ/rtl/exu/div.sv
 $PROJ/rtl/lsu/lsu_engine.sv
