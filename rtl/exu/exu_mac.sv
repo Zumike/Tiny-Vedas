@@ -58,7 +58,7 @@ module exu_mac (
 
         assign            a_e[0] = mac_ctrl.rs3_data;
         assign  out_rd_addr_e[0] = mac_ctrl.rd_addr;
-        assign out_rd_wr_en_e[0] = mac_ctrl.rd;
+        assign out_rd_wr_en_e[0] = mac_ctrl.rd & mac_ctrl.mac;
 
         for(lat = 0; lat < MAC_LAT; lat++) begin : gen_sideband_ff
 
