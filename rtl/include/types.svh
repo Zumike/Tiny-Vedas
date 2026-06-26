@@ -54,6 +54,7 @@ typedef struct packed {
   logic alu;
   logic rs1;
   logic rs2;
+  logic rs3;
   logic imm12;
   logic rd;
   logic shimm5;
@@ -85,6 +86,7 @@ typedef struct packed {
   logic mac;
   logic rs1_sign;
   logic rs2_sign;
+  logic rs3_sign;
   logic low;
   logic div;
   logic rem;
