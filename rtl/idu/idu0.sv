@@ -97,7 +97,7 @@ module idu0 (
   assign idu0_out_i.alu = decode_out.alu;
   assign idu0_out_i.rs1 = decode_out.rs1;
   assign idu0_out_i.rs2 = decode_out.rs2;
-  assign idu0_out_i.rs3 = decode_out.rs3
+  assign idu0_out_i.rs3 = decode_out.rs3;
   assign idu0_out_i.imm12 = decode_out.imm12;
   assign idu0_out_i.rd = decode_out.rd;
   assign idu0_out_i.shimm5 = decode_out.shimm5;
@@ -126,7 +126,7 @@ module idu0 (
   assign idu0_out_i.half = decode_out.half;
   assign idu0_out_i.word = decode_out.word;
   assign idu0_out_i.mul = decode_out.mul;
-  assign idu0_out_i.mac = decode.out.mac;
+  assign idu0_out_i.mac = decode_out.mac;
   assign idu0_out_i.rs1_sign = decode_out.rs1_sign;
   assign idu0_out_i.rs2_sign = decode_out.rs2_sign;
   assign idu0_out_i.rs3_sign = decode_out.rs3_sign;

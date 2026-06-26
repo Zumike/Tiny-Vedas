@@ -192,6 +192,7 @@ module idu1 #(
         idu1_out_before_fwd.instr_tag,
         idu1_out_before_fwd.rs1_addr,
         idu1_out_before_fwd.rs2_addr,
+        idu1_out_before_fwd.rs3_addr,
         idu1_out_before_fwd.rd_addr,
         idu1_out_before_fwd.mul,
         idu1_out_before_fwd.mac, // Added for mac integration

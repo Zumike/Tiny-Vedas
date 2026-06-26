@@ -161,7 +161,7 @@ typedef struct packed {
   logic [XLEN-1:0] instr_tag;
   logic [4:0] rs1_addr;
   logic [4:0] rs2_addr;
-  logic [4:0] rs3_addr
+  logic [4:0] rs3_addr;
   logic [4:0] rd_addr;
   logic mul;
   logic mac;
