@@ -59,6 +59,7 @@ module idu1 #(
     /* IDU1 -> Reg File Interface */
     output logic [REG_FILE_ADDR_WIDTH-1:0] rs1_addr,
     output logic [REG_FILE_ADDR_WIDTH-1:0] rs2_addr,
+    output logic [REG_FILE_ADDR_WIDTH-1:0] rs3_addr,
     output logic                           rs1_rd_en,
     output logic                           rs2_rd_en,
     output logic                           rs3_rd_en,
@@ -97,6 +98,7 @@ module idu1 #(
 
   assign rs1_addr = idu0_out.rs1_addr;
   assign rs2_addr = idu0_out.rs2_addr;
+  assign rs3_addr = idu0_out.rs3_addr;
   assign rs1_rd_en = idu0_out.rs1 & idu0_out.legal;
   assign rs2_rd_en = idu0_out.rs2 & idu0_out.legal;
   assign rs3_rd_en = idu0_out.rs3 & idu0_out.legal; // Added for mac integration
@@ -114,14 +116,15 @@ module idu1 #(
 
   assign idu1_out_i.rs1_addr = idu0_out.rs1_addr;
   assign idu1_out_i.rs2_addr = idu0_out.rs2_addr;
+  assign idu1_out_i.rs3_addr = idu0_out.rs3_addr;
 
   /* WB to IDU1 forwarding */
   assign idu1_out_i.rs1_data = ((exu_wb_rd_addr == idu0_out.rs1_addr) & idu0_out.rs1 & exu_wb_rd_wr_en) ? exu_wb_data : rs1_data;
   assign idu1_out_i.rs2_data = ((exu_wb_rd_addr == idu0_out.rs2_addr) & idu0_out.rs2 & exu_wb_rd_wr_en) ? exu_wb_data : rs2_data;
-  assign idu1_out_i.rs3_data = ((exu_wb_rd_addr == idu0_out.rd_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en) ? exu_wb_data : rs3_data; // Add for mac instruction
+  assign idu1_out_i.rs3_data = ((exu_wb_rd_addr == idu0_out.rs3_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en) ? exu_wb_data : rs3_data; // Add for mac instruction
   assign rs1_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rs1_addr) & idu0_out.rs1 & exu_wb_rd_wr_en);
   assign rs2_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rs2_addr) & idu0_out.rs2 & exu_wb_rd_wr_en);
-  assign rs3_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rd_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en); // Add for mac instruction
+  assign rs3_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rs3_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en); // Add for mac instruction
 
   assign idu0_rsb_hit_stall = (rs1_rsb_hit & ~rs1_fwd_idu0) | (rs2_rsb_hit & ~rs2_fwd_idu0) | (rs3_rsb_hit & ~rs3_fwd_idu0) ; // Modify for mac instruction
 
@@ -214,7 +217,7 @@ module idu1 #(
       idu1_out_gated.rs2_data = exu_wb_data;
     end
     /* RS3 */
-    if (idu1_out_before_fwd.rs3 & (exu_wb_rd_addr == idu1_out_before_fwd.rd_addr)  & exu_wb_rd_wr_en) begin
+    if (idu1_out_before_fwd.rs3 & (exu_wb_rd_addr == idu1_out_before_fwd.rs3_addr)  & exu_wb_rd_wr_en) begin
       idu1_out_gated.rs3_data = exu_wb_data;
     end 
   end

@@ -48,18 +48,22 @@ module reg_file #(
     input logic clk,
     input logic rstn,
 
+    // Add new ports because the mac requires three operands to be read
     /* Read Ports */
     input  logic [REG_FILE_ADDR_WIDTH-1:0] rs1_addr [N_RPORTS_PAIRS-1:0],
     input  logic [REG_FILE_ADDR_WIDTH-1:0] rs2_addr [N_RPORTS_PAIRS-1:0],
+    input  logic [REG_FILE_ADDR_WIDTH-1:0] rs3_addr [N_RPORTS_PAIRS-1:0],  
     input  logic                           rs1_rd_en[N_RPORTS_PAIRS-1:0],
+    input  logic                           rs3_rd_en[N_RPORTS_PAIRS-1:0],
     input  logic                           rs2_rd_en[N_RPORTS_PAIRS-1:0],
     output logic [               XLEN-1:0] rs1_data [N_RPORTS_PAIRS-1:0],
     output logic [               XLEN-1:0] rs2_data [N_RPORTS_PAIRS-1:0],
+    output logic [               XLEN-1:0] rs3_data [N_RPORTS_PAIRS-1:0], 
 
     /* Write Ports */
-    input logic [N_WPORTS-1:0][REG_FILE_ADDR_WIDTH-1:0] rd_addr,
+    input logic [N_WPORTS-1:0][REG_FILE_ADDR_WIDTH-1:0] rd_addr, // = rs3_addr
     input logic [N_WPORTS-1:0][               XLEN-1:0] rd_data,
-    input logic [N_WPORTS-1:0]                          rd_wr_en
+    input logic [N_WPORTS-1:0]                          rd_wr_en // = rs3_wr_en rd_addr = 
 );
 
   logic [XLEN-1:0] reg_file[REG_FILE_DEPTH];
@@ -125,6 +129,7 @@ module reg_file #(
     for (rp = 0; rp < N_RPORTS_PAIRS; rp++) begin : g_rp
       assign rs1_data[rp] = (rs1_rd_en[rp]) ? reg_file[rs1_addr[rp]] : {XLEN{1'b0}};
       assign rs2_data[rp] = (rs2_rd_en[rp]) ? reg_file[rs2_addr[rp]] : {XLEN{1'b0}};
+      assign rs3_data[rp] = (rs3_rd_en[rp]) ? reg_file[rs3_addr[rp]] : {XLEN{1'b0}}; 
     end
   endgenerate
 
