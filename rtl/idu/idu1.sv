@@ -61,15 +61,17 @@ module idu1 #(
     output logic [REG_FILE_ADDR_WIDTH-1:0] rs2_addr,
     output logic                           rs1_rd_en,
     output logic                           rs2_rd_en,
+    output logic                           rs3_rd_en,
     input  logic [               XLEN-1:0] rs1_data,
     input  logic [               XLEN-1:0] rs2_data,
-    // TODO add ports for the rs3 
+    input  logic [               XLEN-1:0] rs3_data, // ADD FOR MAC INTEGRATION
 
     /* IDU1 <-> Register Scoreboard Interface */
     output logic [REG_FILE_ADDR_WIDTH-1:0] rsb_set_rd_addr,
     output logic                           rsb_set_rd_wr_en,
     input  logic                           rs1_rsb_hit,
     input  logic                           rs2_rsb_hit,
+    input  logic                           rs3_rsb_hit, // Added for mac integration
 
     /* Control Signals */
     output logic                           pipe_stall,
@@ -80,6 +82,7 @@ module idu1 #(
     input  logic [REG_FILE_ADDR_WIDTH-1:0] exu_wb_rd_addr,
     input  logic                           exu_wb_rd_wr_en,
     input  logic                           exu_mul_busy,
+    input  logic                           exu_mac_busy, // add for mac integration
     input  logic                           exu_div_busy,
     input  logic                           exu_lsu_busy,
     input  logic                           exu_lsu_stall
@@ -87,18 +90,19 @@ module idu1 #(
 
   idu1_out_t idu1_out_i;
   idu1_out_t idu1_out_before_fwd;
-  last_issued_instr_t last_issued_instr;
-  idu1_out_t idu1_out_gated;
+  last_issued_instr_t last_issued_instr; // Holds information of the previous issued instruction
+  idu1_out_t idu1_out_gated;             //
 
-  logic rs1_fwd_idu0, rs2_fwd_idu0;
+  logic rs1_fwd_idu0, rs2_fwd_idu0, rs3_fwd_idu0; // Add for mac integration
 
   assign rs1_addr = idu0_out.rs1_addr;
   assign rs2_addr = idu0_out.rs2_addr;
   assign rs1_rd_en = idu0_out.rs1 & idu0_out.legal;
   assign rs2_rd_en = idu0_out.rs2 & idu0_out.legal;
+  assign rs3_rd_en = idu0_out.rs3 & idu0_out.legal; // Added for mac integration
 
   assign rsb_set_rd_addr  = idu0_out.rd_addr;
-  assign rsb_set_rd_wr_en = idu0_out.legal & (idu0_out.mul | idu0_out.load) &
+  assign rsb_set_rd_wr_en = idu0_out.legal & (idu0_out.mul | idu0_out.load | idu0_out.mac) & // Added for mac integration
       ~(pipe_stall | idu0_rsb_hit_stall);
 
   assign idu1_out_i.instr = idu0_out.instr;
@@ -114,14 +118,17 @@ module idu1 #(
   /* WB to IDU1 forwarding */
   assign idu1_out_i.rs1_data = ((exu_wb_rd_addr == idu0_out.rs1_addr) & idu0_out.rs1 & exu_wb_rd_wr_en) ? exu_wb_data : rs1_data;
   assign idu1_out_i.rs2_data = ((exu_wb_rd_addr == idu0_out.rs2_addr) & idu0_out.rs2 & exu_wb_rd_wr_en) ? exu_wb_data : rs2_data;
+  assign idu1_out_i.rs3_data = ((exu_wb_rd_addr == idu0_out.rd_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en) ? exu_wb_data : rs3_data; // Add for mac instruction
   assign rs1_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rs1_addr) & idu0_out.rs1 & exu_wb_rd_wr_en);
   assign rs2_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rs2_addr) & idu0_out.rs2 & exu_wb_rd_wr_en);
+  assign rs3_fwd_idu0 = ((exu_wb_rd_addr == idu0_out.rd_addr ) & idu0_out.rs3 & exu_wb_rd_wr_en); // Add for mac instruction
 
-  assign idu0_rsb_hit_stall = (rs1_rsb_hit & ~rs1_fwd_idu0) | (rs2_rsb_hit & ~rs2_fwd_idu0);
+  assign idu0_rsb_hit_stall = (rs1_rsb_hit & ~rs1_fwd_idu0) | (rs2_rsb_hit & ~rs2_fwd_idu0) | (rs3_rsb_hit & ~rs3_fwd_idu0) ; // Modify for mac instruction
 
   assign idu1_out_i.alu = idu0_out.alu;
   assign idu1_out_i.rs1 = idu0_out.rs1;
   assign idu1_out_i.rs2 = idu0_out.rs2;
+  assign idu1_out_i.rs3 = idu0_out.rs3; // Add for mac integration
   assign idu1_out_i.imm12 = idu0_out.imm12;
   assign idu1_out_i.rd = idu0_out.rd;
   assign idu1_out_i.shimm5 = idu0_out.shimm5;
@@ -150,8 +157,10 @@ module idu1 #(
   assign idu1_out_i.half = idu0_out.half;
   assign idu1_out_i.word = idu0_out.word;
   assign idu1_out_i.mul = idu0_out.mul;
+  assign idu1_out_i.mac = idu0_out.mac; // Added for mac integration
   assign idu1_out_i.rs1_sign = idu0_out.rs1_sign;
   assign idu1_out_i.rs2_sign = idu0_out.rs2_sign;
+  assign idu1_out_i.rs3_sign = idu0_out.rs3_sign; // Added for MAC integration
   assign idu1_out_i.low = idu0_out.low;
   assign idu1_out_i.div = idu0_out.div;
   assign idu1_out_i.rem = idu0_out.rem;
@@ -182,6 +191,7 @@ module idu1 #(
         idu1_out_before_fwd.rs2_addr,
         idu1_out_before_fwd.rd_addr,
         idu1_out_before_fwd.mul,
+        idu1_out_before_fwd.mac, // Added for mac integration
         idu1_out_before_fwd.alu,
         idu1_out_before_fwd.div,
         idu1_out_before_fwd.load,
@@ -203,6 +213,10 @@ module idu1 #(
     if (idu1_out_before_fwd.rs2 & (exu_wb_rd_addr == idu1_out_before_fwd.rs2_addr) & exu_wb_rd_wr_en) begin
       idu1_out_gated.rs2_data = exu_wb_data;
     end
+    /* RS3 */
+    if (idu1_out_before_fwd.rs3 & (exu_wb_rd_addr == idu1_out_before_fwd.rd_addr)  & exu_wb_rd_wr_en) begin
+      idu1_out_gated.rs3_data = exu_wb_data;
+    end 
   end
 
 
@@ -211,11 +225,14 @@ module idu1 #(
     1. The instruction executing is a multiply operation and the coming instruction is not a multiply operation
     2. The instruction executing is a mulitply operation and the coming instruction is a multiply operation that depends on the result of the previous multiply operation (to leverage the pipelined multiply unit)
     3. The instruction executing is a divide operation (it's a blocking operation, so no pipelining)
+    4. The instruction executing is a mac operation and the coming instruction is a not mac operation or is a mac operation that depends on the results of the previous multiply operation (RAW HAZARDS)
   */
   always_comb begin : pipe_stall_management
     pipe_stall = 1'b0;
     if (last_issued_instr.mul & (idu1_out_gated.legal & ~idu1_out_gated.mul) & ~idu1_out_gated.nop) begin /* Always Stall after MUL operations if following instruction is not a MUL operation --> in-order issue */
       pipe_stall = exu_mul_busy;
+    end else if (last_issued_instr.mac & (idu1_out_gated.legal & ~idu1_out_gated.mac) & ~idu1_out_gated.nop) begin // Added for mac integration
+      pipe_stall = exu_mac_busy;
     end else if (last_issued_instr.div) begin
       pipe_stall = exu_div_busy;
     end else if (last_issued_instr.load & (idu1_out_gated.legal & ~idu1_out_gated.load)) begin /* Pipeline Loads */ 
