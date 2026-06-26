@@ -82,6 +82,7 @@ typedef struct packed {
   logic half;
   logic word;
   logic mul;
+  logic mac;
   logic rs1_sign;
   logic rs2_sign;
   logic low;
@@ -139,6 +140,7 @@ typedef struct packed {
   logic half;
   logic word;
   logic mul;
+  logic mac;
   logic rs1_sign;
   logic rs2_sign;
   logic rs3_sign;
@@ -157,6 +159,7 @@ typedef struct packed {
   logic [4:0] rs2_addr;
   logic [4:0] rd_addr;
   logic mul;
+  logic mac;
   logic alu;
   logic div;
   logic load;

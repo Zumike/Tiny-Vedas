@@ -1,5 +1,12 @@
 .PHONY: deps smoke smoke-verilator decodes clean clean-sim clean-pd clean-pyvedas config sv2v rtl2gds pd-report timing mul-sweep pd-synth
 
+PYTHON = python3
+SCRIPT = ./tools/run_unit_test.py
+TARGET = exu
+MODULE = $(TARGET)_wrapper
+RTL    = rtl/exu/$(MODULE).sv
+TB     = $(TARGET)_tb.cpp
+
 RUN = ./scripts/with_env.sh
 
 PD_PLATFORM ?= asap7
@@ -8,6 +15,9 @@ ORFS_TARGET ?= all
 ORFS_IMAGE ?= openroad/orfs:26Q2-446-g85d92b593
 SV2V_TAG ?= v0.0.13
 export ORFS_TARGET ORFS_IMAGE SV2V_TAG
+
+run-unit:
+	$(PYTHON) $(SCRIPT) -m $(MODULE) -r $(RTL) -c $(TB)
 
 deps:
 	./scripts/install_deps.sh
@@ -43,6 +53,9 @@ mul-sweep:
 	python3 pd/scripts/sweep_mul_pipeline.py -j $(shell nproc)
 
 clean: clean-sim clean-pd clean-pyvedas
+
+clean-unit:
+	rm -rf work/unit_*
 
 clean-sim:
 	rm -rf work obj_dir .Xil xsim.dir xcelium.d

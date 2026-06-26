@@ -126,7 +126,7 @@ static void clear_inputs(Vexu_wrapper* top) {
     top->rd_addr  = 0;
     top->rd       = 0;
     top->legal    = 0;
-    top->mul      = 0;
+    top->mac      = 0;
 }
 
 static void drive_vector(Vexu_wrapper* top, const TestVector& v) {
@@ -139,7 +139,7 @@ static void drive_vector(Vexu_wrapper* top, const TestVector& v) {
     top->rd_addr  = v.rd_addr;
     top->rd       = 1;
     top->legal    = 1;
-    top->mul      = 1;
+    top->mac      = 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -230,7 +230,7 @@ int main(int argc, char** argv) {
             // De-assert valid signals by default (single-cycle pulse)
             top->rd    = 0;
             top->legal = 0;
-            top->mul   = 0;
+            top->mac   = 0;
 
             if (drive_idx < N_TESTS && t == drive_times[drive_idx]) {
                 drive_vector(top.get(), TESTS[drive_idx]);

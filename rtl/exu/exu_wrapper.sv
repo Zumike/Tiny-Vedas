@@ -23,7 +23,8 @@ module exu_wrapper (
     input  logic [4:0]  rd_addr,
     input  logic        rd,    // indicates the instruction writes back to a destination register, which is what gates out_rd_wr_en through the sideband shift registers in exu_mac
     input  logic        legal, // tells the pipeline this is a valid, non-flushed instruction. Without it the instruction is ignored even if all operands are present
-    input  logic        mul,
+    //input  logic        mul, // used inside the mac
+    input  logic        mac,
 
     // EXU writeback outputs (driven exclusively by the MAC in this configuration)
     output logic [31:0] exu_wb_data,
@@ -53,7 +54,8 @@ module exu_wrapper (
         idu1_out.rd_addr  = rd_addr;
         idu1_out.rd       = rd;
         idu1_out.legal    = legal;
-        idu1_out.mul      = mul;
+        //idu1_out.mul      = mul;
+        idu1_out.mac      = mac;
     end
 
     // 3. Tie off unused exu outputs that are not driven when HAS_LSU/ALU/MUL/DIV=0
