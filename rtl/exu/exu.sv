@@ -45,6 +45,7 @@
 `endif
 
 module exu #(
+    parameter int HAS_MAC = 1,
     parameter int HAS_ALU = 1,
     parameter int HAS_MUL = 1,
     parameter int HAS_DIV = 1,
@@ -62,7 +63,7 @@ module exu #(
     output logic                           exu_wb_rd_wr_en,
     output logic                           exu_mul_busy,
     output logic                           exu_div_busy,
-    // TODO output logic  exu_mac_busy,
+    output logic                           exu_mac_busy,
 
     /* Central LSU request / response (WB mux stays in EXU) */
     output logic                           lsu_req_valid,
@@ -105,6 +106,11 @@ module exu #(
     
   */
 
+  // MAC internal signals
+  logic [               XLEN-1:0] mac_wb_data;
+  logic [REG_FILE_ADDR_WIDTH-1:0] mac_wb_rd_addr;
+  logic                           mac_wb_rd_wr_en; 
+
   // ALU internal signals
   logic [               XLEN-1:0] alu_wb_data;
   logic [REG_FILE_ADDR_WIDTH-1:0] alu_wb_rd_addr;
@@ -131,6 +137,8 @@ module exu #(
   logic [          INSTR_LEN-1:0] alu_instr_out;
   logic [               XLEN-1:0] mul_instr_tag_out;
   logic [          INSTR_LEN-1:0] mul_instr_out;
+  logic [               XLEN-1:0] mac_instr_tag_out;
+  logic [          INSTR_LEN-1:0] mac_instr_out;
   logic [               XLEN-1:0] div_instr_tag_out;
   logic [          INSTR_LEN-1:0] div_instr_out;
   logic [               XLEN-1:0] ecall_instr_tag_out;
@@ -141,6 +149,34 @@ module exu #(
 `endif
 
   generate
+
+    if(HAS_MAC != 0) begin
+      exu_mac exu_mac_inst (
+        .clk(clk),
+        .rstn(rstn),
+        .freeze(1'b0),
+        .mac_ctrl(idu1_out),
+        .out          (mac_wb_data),
+        .out_rd_addr  (mac_wb_rd_addr),
+        .out_rd_wr_en (mac_wb_rd_wr_en),
+        .mac_busy     (exu_mac_busy)
+`ifndef SYNTHESIS
+          ,
+          .instr_tag_out(mac_instr_tag_out),
+          .instr_out    (mac_instr_out)
+`endif
+      );
+    end else begin
+      assign mac_wb_data    = '0;
+      assign mac_wb_rd_addr = '0;
+      assign mac_wb_rd_wr_en = 1'b0;
+      assign exu_mac_busy   = 1'b0;
+`ifndef SYNTHESIS
+      assign mac_instr_tag_out = '0;
+      assign mac_instr_out     = '0;
+`endif
+    end
+
     if (HAS_ALU != 0) begin
       alu alu_inst (
           .clk            (clk),
@@ -265,15 +301,21 @@ module exu #(
 
   assign exu_wb_data = ({XLEN{alu_wb_rd_wr_en}} & alu_wb_data) |
                        ({XLEN{mul_wb_rd_wr_en}} & mul_wb_data) |
+                       ({XLEN{mac_wb_rd_wr_en}} & mac_wb_data) |
                        ({XLEN{div_wb_rd_wr_en}} & div_wb_data) |
                        ({XLEN{lsu_wb_rd_wr_en}} & lsu_wb_data);
 
   assign exu_wb_rd_addr = ({REG_FILE_ADDR_WIDTH{alu_wb_rd_wr_en}} & alu_wb_rd_addr) |
                           ({REG_FILE_ADDR_WIDTH{mul_wb_rd_wr_en}} & mul_wb_rd_addr) |
+                          ({REG_FILE_ADDR_WIDTH{mac_wb_rd_wr_en}} & mac_wb_rd_addr) |
                           ({REG_FILE_ADDR_WIDTH{div_wb_rd_wr_en}} & div_wb_rd_addr) |
                           ({REG_FILE_ADDR_WIDTH{lsu_wb_rd_wr_en}} & lsu_wb_rd_addr);
 
-  assign exu_wb_rd_wr_en = alu_wb_rd_wr_en | mul_wb_rd_wr_en | div_wb_rd_wr_en | lsu_wb_rd_wr_en;
+  assign exu_wb_rd_wr_en = alu_wb_rd_wr_en | 
+                           mul_wb_rd_wr_en |
+                           mac_wb_rd_wr_en | 
+                           div_wb_rd_wr_en | 
+                           lsu_wb_rd_wr_en;
 
 `ifndef SYNTHESIS
   assign instr_tag_out = ({XLEN{alu_wb_rd_wr_en}} & alu_instr_tag_out) |
