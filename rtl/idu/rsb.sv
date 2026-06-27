@@ -53,10 +53,13 @@ module rsb #(
     /* Read Ports */
     input  logic [REG_FILE_ADDR_WIDTH-1:0] rs1_addr [N_RPORTS_PAIRS-1:0],
     input  logic [REG_FILE_ADDR_WIDTH-1:0] rs2_addr [N_RPORTS_PAIRS-1:0],
+    input  logic [REG_FILE_ADDR_WIDTH-1:0] rs3_addr [N_RPORTS_PAIRS-1:0],  // Added for mac integration
     input  logic                           rs1_rd_en[N_RPORTS_PAIRS-1:0],
     input  logic                           rs2_rd_en[N_RPORTS_PAIRS-1:0],
+    input  logic                           rs3_rd_en[N_RPORTS_PAIRS-1:0],  // Added for mac integration
     output logic                           rs1_hit  [N_RPORTS_PAIRS-1:0],
     output logic                           rs2_hit  [N_RPORTS_PAIRS-1:0],
+    output logic                           rs3_hit  [N_RPORTS_PAIRS-1:0],  // Added for mac integration
 
     /* Write Ports */
     input logic [N_WPORTS-1:0][$clog2(N_REG)-1:0] set_rd_addr,
@@ -127,6 +130,7 @@ module rsb #(
     for (rp = 0; rp < N_RPORTS_PAIRS; rp++) begin : g_rp
       assign rs1_hit[rp] = (rs1_rd_en[rp]) ? rsb[rs1_addr[rp]] : 1'b0;
       assign rs2_hit[rp] = (rs2_rd_en[rp]) ? rsb[rs2_addr[rp]] : 1'b0;
+      assign rs3_hit[rp] = (rs3_rd_en[rp]) ? rsb[rs3_addr[rp]] : 1'b0; // Added for mac integration
     end
   endgenerate
 

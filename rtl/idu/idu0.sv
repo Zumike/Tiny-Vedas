@@ -44,6 +44,10 @@
 `include "types.svh"
 `endif
 
+// MAIN BEHAVIOUR
+// 1. Computational decoding 
+// 2. Output register (clocked)
+
 module idu0 (
 
     /* Clock and Reset */
@@ -77,6 +81,7 @@ module idu0 (
   assign idu0_out_i.instr_tag = instr_tag;
   assign idu0_out_i.rs1_addr = instr[19:15];
   assign idu0_out_i.rs2_addr = instr[24:20];
+  assign idu0_out_i.rs3_addr = instr[11:7];
 
   assign idu0_out_i.imm = ({32{decode_out.imm20 & ~decode_out.pc}} & {instr[31:12], 12'h0}) |
                           ({32{decode_out.imm20 & decode_out.pc}} & {{11{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'h0}) |
@@ -143,10 +148,10 @@ module idu0 (
   ) idu0_out_flop_inst (
       .clk  (clk),
       .rstn (rstn),
-      .din  (idu0_out_i),
-      .dout (idu0_out),
-      .en   (~pipe_stall),
-      .flush(pipe_flush)
+      .din  (idu0_out_i), 
+      .dout (idu0_out), 
+      .en   (~pipe_stall), // stall: freeze the register
+      .flush(pipe_flush)   // flush: reset to zero
   );
 
 endmodule

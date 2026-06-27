@@ -320,12 +320,14 @@ module exu #(
 `ifndef SYNTHESIS
   assign instr_tag_out = ({XLEN{alu_wb_rd_wr_en}} & alu_instr_tag_out) |
                          ({XLEN{mul_wb_rd_wr_en}} & mul_instr_tag_out) |
+                         ({XLEN{mac_wb_rd_wr_en}} & mac_instr_tag_out) |
                          ({XLEN{div_wb_rd_wr_en}} & div_instr_tag_out) |
                          ({XLEN{lsu_wb_rd_wr_en}} & lsu_instr_tag_out) |
                          ({XLEN{ecall_exe}} & ecall_instr_tag_out);
 
   assign instr_out = ({INSTR_LEN{alu_wb_rd_wr_en}} & alu_instr_out) |
                      ({INSTR_LEN{mul_wb_rd_wr_en}} & mul_instr_out) |
+                     ({INSTR_LEN{mac_wb_rd_wr_en}} & mac_instr_out) |
                      ({INSTR_LEN{div_wb_rd_wr_en}} & div_instr_out) |
                      ({INSTR_LEN{lsu_wb_rd_wr_en}} & lsu_instr_out) |
                      ({INSTR_LEN{ecall_exe}} & ecall_instr_out);
@@ -364,5 +366,11 @@ module exu #(
   assign debug.ecall_instr_tag = ecall_instr_tag_out;
   assign debug.ecall_instr     = ecall_instr_out;
 `endif
+
+always @(posedge clk) begin
+    if (mac_wb_rd_wr_en && alu_wb_rd_wr_en) begin
+        $display("CRITICAL: Collision detected! MAC and ALU writing simultaneously.");
+    end
+end
 
 endmodule

@@ -93,22 +93,27 @@ module core_top #(
   /* IDU1 -> Register File Interface */
   logic [REG_FILE_ADDR_WIDTH-1:0] rs1_addr[ISSUE_WIDTH-1:0];
   logic [REG_FILE_ADDR_WIDTH-1:0] rs2_addr[ISSUE_WIDTH-1:0];
+  logic [REG_FILE_ADDR_WIDTH-1:0] rs3_addr[ISSUE_WIDTH-1:0];
   logic rs1_rd_en[ISSUE_WIDTH-1:0];
   logic rs2_rd_en[ISSUE_WIDTH-1:0];
+  logic rs3_rd_en[ISSUE_WIDTH-1:0];
   logic [XLEN-1:0] rs1_data[ISSUE_WIDTH-1:0];
   logic [XLEN-1:0] rs2_data[ISSUE_WIDTH-1:0];
+  logic [XLEN-1:0] rs3_data[ISSUE_WIDTH-1:0]; // Add new internal signal for mac integration
 
   /* IDU1 <-> Register Scoreboard Interface */
   logic [ISSUE_WIDTH-1:0][REG_FILE_ADDR_WIDTH-1:0] rsb_set_rd_addr;
   logic [ISSUE_WIDTH-1:0] rsb_set_rd_wr_en;
   logic rs1_rsb_hit[ISSUE_WIDTH-1:0];
   logic rs2_rsb_hit[ISSUE_WIDTH-1:0];
+  logic rs3_rsb_hit[ISSUE_WIDTH-1:0]; // Added for the mac integration
 
   /* EXU -> IDU1 (WB) Interface */
   logic [ISSUE_WIDTH-1:0][XLEN-1:0] exu_wb_data;
   logic [ISSUE_WIDTH-1:0][REG_FILE_ADDR_WIDTH-1:0] exu_wb_rd_addr;
   logic [ISSUE_WIDTH-1:0] exu_wb_rd_wr_en;
   logic [ISSUE_WIDTH-1:0] exu_mul_busy;
+  logic [ISSUE_WIDTH-1:0] exu_mac_busy; // Added for the mac integration
   logic [ISSUE_WIDTH-1:0] exu_div_busy;
   logic exu_lsu_busy[ISSUE_WIDTH-1:0];
   logic exu_lsu_stall[ISSUE_WIDTH-1:0];
@@ -181,15 +186,19 @@ module core_top #(
       .rstn     (rstn),
       .rs1_addr (rs1_addr),         // Read ports belove
       .rs2_addr (rs2_addr),
+      .rs3_addr (rs3_addr),         // Added for the mac integration
       .rs1_rd_en(rs1_rd_en),
       .rs2_rd_en(rs2_rd_en),
+      .rs3_rd_en(rs3_rd_en),        // Added for the mac integration
       .rs1_data (rs1_data),
       .rs2_data (rs2_data),
-      .rd_addr  (exu_wb_rd_addr),   // Write port belove
+      .rs3_data (rs3_data),         // Added for the mac integration
+      .rd_addr  (exu_wb_rd_addr),
       .rd_data  (exu_wb_data),      
-      .rd_wr_en (exu_wb_rd_wr_en)    
+      .rd_wr_en (exu_wb_rd_wr_en) 
   );
 
+  // TODO ADD THIRD PORT
   /* Register Scoreboard */
   rsb #(
       .N_REG          (REG_FILE_DEPTH),
@@ -201,10 +210,13 @@ module core_top #(
       .pipe_flush    (pc_load[0]),
       .rs1_addr      (rs1_addr),
       .rs2_addr      (rs2_addr),
+      .rs3_addr      (rs3_addr),
       .rs1_rd_en     (rs1_rd_en),
       .rs2_rd_en     (rs2_rd_en),
+      .rs3_rd_en     (rs3_rd_en),
       .rs1_hit       (rs1_rsb_hit),
       .rs2_hit       (rs2_rsb_hit),
+      .rs3_hit       (rs3_rsb_hit),
       .set_rd_addr   (rsb_set_rd_addr),
       .set_rd_wr_en  (rsb_set_rd_wr_en),
       .clear_rd_addr (exu_wb_rd_addr),
@@ -231,18 +243,23 @@ module core_top #(
       .idu1_out          (idu1_out),
       .rs1_addr          (rs1_addr[0]),
       .rs2_addr          (rs2_addr[0]),
+      .rs3_addr          (rs3_addr[0]),       // Added for the mac integration 
       .rs1_rd_en         (rs1_rd_en[0]),
       .rs2_rd_en         (rs2_rd_en[0]),
+      .rs3_rd_en         (rs3_rd_en[0]),      // Added for the mac integration 
       .rs1_data          (rs1_data[0]),
       .rs2_data          (rs2_data[0]),
+      .rs3_data          (rs3_data[0]),       // Added for the mac integration
       .rsb_set_rd_addr   (rsb_set_rd_addr[0]),
       .rsb_set_rd_wr_en  (rsb_set_rd_wr_en[0]),
       .rs1_rsb_hit       (rs1_rsb_hit[0]),
       .rs2_rsb_hit       (rs2_rsb_hit[0]),
+      .rs3_rsb_hit       (rs3_rsb_hit[0]),    // Added for the mac integration
       .exu_wb_data       (exu_wb_data[0]),
       .exu_wb_rd_addr    (exu_wb_rd_addr[0]),
       .exu_wb_rd_wr_en   (exu_wb_rd_wr_en[0]),
       .exu_mul_busy      (exu_mul_busy[0]),
+      .exu_mac_busy      (exu_mac_busy[0]), // Added for the mac integration
       .exu_div_busy      (exu_div_busy[0]),
       .exu_lsu_busy      (exu_lsu_busy[0]),
       .exu_lsu_stall     (exu_lsu_stall[0]),
@@ -252,6 +269,7 @@ module core_top #(
   );
 
   exu #(
+      //.HAS_MAC(EXU_HAS_MAC[0]), YOU NEED TO UPDATE A FILE 
       .HAS_ALU(EXU_HAS_ALU[0]),
       .HAS_MUL(EXU_HAS_MUL[0]),
       .HAS_DIV(EXU_HAS_DIV[0]),
@@ -264,6 +282,7 @@ module core_top #(
       .exu_wb_rd_addr (exu_wb_rd_addr[0]),
       .exu_wb_rd_wr_en(exu_wb_rd_wr_en[0]),
       .exu_mul_busy   (exu_mul_busy[0]),
+      .exu_mac_busy   (exu_mac_busy[0]), // Added for the mac integration
       .exu_div_busy   (exu_div_busy[0]),
       .lsu_req_valid  (exu_lsu_req_valid[0]),
       .lsu_req_ctrl   (exu_lsu_req_ctrl[0]),
