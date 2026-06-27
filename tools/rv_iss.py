@@ -256,6 +256,8 @@ class RISC_V_ISS:
                     return f"sub {self.regs.get_name(rd)},{self.regs.get_name(rs1)},{self.regs.get_name(rs2)}"
                 elif funct7 == 0x01:  # MUL (M extension)
                     return f"mul {self.regs.get_name(rd)},{self.regs.get_name(rs1)},{self.regs.get_name(rs2)}"
+                elif funct7 == 0x03:  # MAC (Custom Extension) 
+                    return f"mac {self.regs.get_name(rd)},{self.regs.get_name(rs1)},{self.regs.get_name(rs2)}"
             elif funct3 == 1:
                 if funct7 == 0:  # SLL
                     return f"sll {self.regs.get_name(rd)},{self.regs.get_name(rs1)},{self.regs.get_name(rs2)}"
@@ -487,6 +489,11 @@ class RISC_V_ISS:
                     # MUL: lower 32 bits of multiplication
                     product = (rs1_val * rs2_val) & 0xFFFFFFFF
                     result = product
+                elif funct7 == 0x03:  # MAC (Custom Extension) <--- ADD THIS
+                    # MAC: rs1 * rs2 + rd(rs3)
+                    rd_val = self.regs.read(rd)
+                    product = (rs1_val * rs2_val) & 0xFFFFFFFF
+                    result = (product + rd_val) & 0xFFFFFFFF
             elif funct3 == 1:
                 if funct7 == 0:  # SLL
                     shamt = rs2_val & 0x1F
