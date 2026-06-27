@@ -23,7 +23,7 @@ module exu_mac_wrapper (
     input  logic [4:0]  rd_addr,
     input  logic        rd,
     input  logic        legal,
-    input  logic        mul,
+    input  logic        mac,
 
     // Standard Outputs from the MAC
     output logic [31:0] out,
@@ -53,7 +53,7 @@ module exu_mac_wrapper (
         mac_ctrl.rd_addr  = rd_addr;
         mac_ctrl.rd       = rd;
         mac_ctrl.legal    = legal;
-        mac_ctrl.mul      = mul;
+        mac_ctrl.mac      = mac ;
     end
 
     // 3. Instantiate your actual MAC unit
