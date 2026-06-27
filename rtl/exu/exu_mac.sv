@@ -32,10 +32,15 @@ module exu_mac (
     localparam int MAC_LAT = MUL_LAT + 1; 
 
     // MUL outsignals 
-    logic [               XLEN-1:0] mul_wb_data;
-    logic [REG_FILE_ADDR_WIDTH-1:0] mul_wb_rd_addr;
-    logic                           mul_wb_rd_wr_en;
-    logic                           mul_busy;
+    logic [               XLEN-1:0] mac_mul_wb_data;
+    logic [REG_FILE_ADDR_WIDTH-1:0] mac_mul_wb_rd_addr;
+    logic                           mac_mul_wb_rd_wr_en;
+    logic                           mac_mul_busy;
+
+    // These need to be declared:
+    logic [XLEN-1:0] mac_mul_wb_data_ff;
+    logic [4:0]      mac_mul_wb_rd_addr_ff;
+    logic            mac_mul_wb_rd_wr_en_ff;
 
     logic [XLEN-1:0]           mul_ff;
 
@@ -44,12 +49,24 @@ module exu_mac (
     logic [XLEN-1:0] b;
 
     logic [XLEN-1:0] a_e            [MAC_LAT:0];
-    logic [4:0]      out_rd_addr_e  [MAC_LAT:0]; 
-    logic [MAC_LAT:0]            out_rd_wr_en_e;
+    // logic [4:0]      out_rd_addr_e  [MAC_LAT:0]; 
+    // logic [MAC_LAT:0]            out_rd_wr_en_e;
+
+    idu1_out_t mac_mul_ctrl;
+
+always_comb begin
+    mac_mul_ctrl       = mac_ctrl;           // copy everything
+    mac_mul_ctrl.mul   = mac_ctrl.mac;       // override mul
+    mac_mul_ctrl.legal = mac_ctrl.legal & mac_ctrl.mac; // override legal
+end
+     
 
 `ifndef SYNTHESIS
-    logic [               XLEN-1:0] mul_instr_tag_out;
-    logic [          INSTR_LEN-1:0] mul_instr_out;
+    logic [               XLEN-1:0] mac_instr_tag_out;
+    logic [          INSTR_LEN-1:0] mac_instr_out;
+
+    logic [               XLEN-1:0] mac_instr_tag_out_ff;
+    logic [          INSTR_LEN-1:0] mac_instr_out_ff;
 `endif
 
     // --------------------------- Input flops - Sideband ----------------------------------
@@ -57,19 +74,19 @@ module exu_mac (
     generate
 
         assign            a_e[0] = mac_ctrl.rs3_data;
-        assign  out_rd_addr_e[0] = mac_ctrl.rd_addr;
-        assign out_rd_wr_en_e[0] = mac_ctrl.rd & mac_ctrl.mac;
+        // assign  out_rd_addr_e[0] = mac_ctrl.rd_addr;
+        // assign out_rd_wr_en_e[0] = mac_ctrl.rd & mac_ctrl.mac;
 
         for(lat = 0; lat < MAC_LAT; lat++) begin : gen_sideband_ff
 
-            register_sync_rstn #(
-                .WIDTH(5)
-            ) out_rd_addr_ff (
-                .clk (clk),
-                .rstn(rstn),
-                .din (out_rd_addr_e[lat]),
-                .dout(out_rd_addr_e[lat+1])
-            );
+            // register_sync_rstn #(
+            //     .WIDTH(5)
+            // ) out_rd_addr_ff (
+            //     .clk (clk),
+            //     .rstn(rstn),
+            //     .din (out_rd_addr_e[lat]),
+            //     .dout(out_rd_addr_e[lat+1])
+            // );
 
             register_sync_rstn #(
                 .WIDTH(XLEN)
@@ -80,14 +97,14 @@ module exu_mac (
                 .dout(a_e[lat+1])
             );
 
-            register_sync_rstn #(
-                .WIDTH(1)
-            ) out_rd_wr_en_ff (
-                .clk (clk),
-                .rstn(rstn),
-                .din (out_rd_wr_en_e[lat]),
-                .dout(out_rd_wr_en_e[lat+1])
-            );
+            // register_sync_rstn #(
+            //     .WIDTH(1)
+            // ) out_rd_wr_en_ff (
+            //     .clk (clk),
+            //     .rstn(rstn),
+            //     .din (out_rd_wr_en_e[lat]),
+            //     .dout(out_rd_wr_en_e[lat+1])
+            // );
 
         end
     endgenerate
@@ -98,43 +115,96 @@ module exu_mac (
           .clk          (clk),
           .rstn         (rstn),
           .freeze       (1'b0), // stall signals from the pipeline will not propagate into the multiplie
-          .mul_ctrl     (mac_ctrl),
-          .out          (mul_wb_data),
-          .out_rd_addr  (mul_wb_rd_addr),
-          .out_rd_wr_en (mul_wb_rd_wr_en),
-          .mul_busy     (mul_busy)
+          .mul_ctrl     (mac_mul_ctrl),
+          .out          (mac_mul_wb_data),
+          .out_rd_addr  (mac_mul_wb_rd_addr),
+          .out_rd_wr_en (mac_mul_wb_rd_wr_en),
+          .mul_busy     (mac_mul_busy)
 `ifndef SYNTHESIS
           ,
-          .instr_tag_out(mul_instr_tag_out),
-          .instr_out    (mul_instr_out)
+          .instr_tag_out(mac_instr_tag_out),
+          .instr_out    (mac_instr_out)
 `endif
     );
 
-    // Capture the result of the multiplication
+    // Capture the data result 
     register_sync_rstn #(
         .WIDTH(XLEN)
     ) b_ff (
         .clk (clk),
         .rstn(rstn),
-        .din (mul_wb_data),
-        .dout(mul_ff)
+        .din (mac_mul_wb_data),
+        .dout(mac_mul_wb_data_ff)
     );
+
+    // Capture the rd adress
+    register_sync_rstn #(
+        .WIDTH(REG_FILE_ADDR_WIDTH)
+    ) address_ff (
+        .clk (clk),
+        .rstn(rstn),
+        .din (mac_mul_wb_rd_addr),
+        .dout(mac_mul_wb_rd_addr_ff)
+    );
+
+    // Capture the rd flag read enable 
+    register_sync_rstn #(
+        .WIDTH(1)
+    ) enable_ff (
+        .clk (clk),
+        .rstn(rstn),
+        .din (mac_mul_wb_rd_wr_en),
+        .dout(mac_mul_wb_rd_wr_en_ff)
+    );
+
+`ifndef SYNTHESIS
+    register_sync_rstn #(
+        .WIDTH(XLEN)
+    ) instr_tag_ff (
+        .clk (clk),
+        .rstn(rstn),
+        .din (mac_instr_tag_out),
+        .dout(mac_instr_tag_out_ff)
+    );
+
+    register_sync_rstn #(
+        .WIDTH(INSTR_LEN)
+    ) instr_out_ff (
+        .clk (clk),
+        .rstn(rstn),
+        .din (mac_instr_out),
+        .dout(mac_instr_out_ff)
+    );
+`endif
 
     // Combinational behavioru
 
-    assign mac_busy = |out_rd_wr_en_e[MAC_LAT-1:1]; 
-    
+    // assign mac_busy = |out_rd_wr_en_e[MAC_LAT:1]; 
+    assign mac_busy = mac_mul_busy | mac_mul_wb_rd_wr_en;
+
     assign a = a_e[MAC_LAT];
-    assign b = mul_ff;
+    assign b = mac_mul_wb_data_ff;
     
     assign          out = a + b; // Combinational adder
-    assign  out_rd_addr = out_rd_addr_e [MAC_LAT];
-    assign out_rd_wr_en = out_rd_wr_en_e[MAC_LAT];
+    assign  out_rd_addr = mac_mul_wb_rd_addr_ff;
+    assign out_rd_wr_en = mac_mul_wb_rd_wr_en_ff;
 
 `ifndef SYNTHESIS
-    assign instr_out = mul_instr_out;
-    assign instr_tag_out = mul_instr_tag_out;
+    assign instr_out = mac_instr_out_ff;
+    assign instr_tag_out = mac_instr_tag_out_ff;
 `endif
+
+always @(posedge clk) begin
+  if (mac_ctrl.mac) begin
+    $display("DEBUG: MAC Result: %d, rd_wr_en: %b", out, out_rd_wr_en);
+  end
+end
+
+always @(posedge clk) begin
+  if (mac_ctrl.mac) begin
+    $display("DEBUG: MAC Operands - rs1:%d, rs2:%d, rs3:%d", mac_ctrl.rs1_data, mac_ctrl.rs2_data, mac_ctrl.rs3_data);
+  end
+end
 
 
 endmodule
