@@ -18,6 +18,7 @@ cpu:
       mul: true
       div: true
       lsu: true
+      mac: true
 
 vector:
   enabled: false

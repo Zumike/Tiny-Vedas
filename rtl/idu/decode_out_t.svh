@@ -34,7 +34,7 @@ typedef struct packed {
 	logic mac;
 	logic rs1_sign;
 	logic rs2_sign;
-	logic rs3_sign; // Is not necessary? If remove remember to generate again the decoder
+	logic rs3_sign;
 	logic low;
 	logic div;
 	logic rem;
