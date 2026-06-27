@@ -69,10 +69,10 @@ module exu_wrapper (
     // 4. Instantiate exu with MAC only; all other units disabled
     exu #(
         .HAS_MAC (1),
-        .HAS_ALU (0),
-        .HAS_MUL (0),
-        .HAS_DIV (0),
-        .HAS_LSU (0)
+        .HAS_ALU (1),
+        .HAS_MUL (1),
+        .HAS_DIV (1),
+        .HAS_LSU (1)
     ) exu_inst (
         .clk              (clk),
         .rstn             (rstn),
