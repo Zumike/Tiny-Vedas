@@ -54,7 +54,7 @@ void clear_inputs(std::unique_ptr<Vexu_mac_wrapper>& top) {
     top->rd_addr  = 0;
     top->rd       = 0;
     top->legal    = 0;
-    top->mul      = 0;
+    top->mac      = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -147,7 +147,7 @@ int main(int argc, char** argv) {
             // Default: de-assert valid signals every cycle (single-cycle pulse)
             top->rd    = 0;
             top->legal = 0;
-            top->mul   = 0;
+            top->mac   = 0;
 
             // ----------------------------------------------------------
             // TEST 1: Unsigned MAC — 5 * 4 + 10 = 30
@@ -162,7 +162,7 @@ int main(int argc, char** argv) {
                 top->rd_addr  = 1;
                 top->rd       = 1;
                 top->legal    = 1;
-                top->mul      = 1;
+                top->mac      = 1;
 
                 std::cout << "[t=" << t << "] Driving TEST1: "
                           << "rs1=5 rs2=4 rs3=10 (unsigned) → expect 30"
